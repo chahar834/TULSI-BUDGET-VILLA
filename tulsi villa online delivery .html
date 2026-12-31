@@ -1,0 +1,601 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TULSI BUDGET VILLA</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#fff;color:#222}
+header{
+ background:white;padding:15px 5%;display:flex;align-items:center;
+ justify-content:space-between;gap:15px;box-shadow:0 2px 8px #ddd;
+ position:sticky;top:0;z-index:5
+}
+.logo{color:#0c831f;font-size:21px;font-weight:900}
+.search{flex:1;max-width:500px;padding:13px;border:1px solid #ddd;border-radius:10px}
+button{cursor:pointer}
+.cart,.admin-btn{
+ background:#0c831f;color:white;border:0;padding:13px 18px;
+ border-radius:9px;font-weight:bold
+}
+.admin-btn{background:#333}
+.banner{margin:22px auto;max-width:1150px;padding:35px;border-radius:18px;background:#e8f6e6}
+.banner h1{color:#145b25;font-size:36px}
+.banner p{font-size:17px}
+.container{max-width:1150px;margin:auto;padding:15px}
+h2{margin-top:30px}
+.categories{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.category{
+ padding:18px 5px;text-align:center;border:1px solid #eee;
+ border-radius:12px;background:#f8faf7;font-weight:bold;cursor:pointer
+}
+.category span{display:block;font-size:30px;margin-bottom:8px}
+.products{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{border:1px solid #e5e5e5;border-radius:13px;padding:12px}
+.card img{width:100%;height:155px;object-fit:contain;background:#f8f8f8;border-radius:9px}
+.card h3{font-size:16px;margin:12px 0 5px}
+.qty{color:#777;font-size:13px}
+.price{font-size:17px;font-weight:bold;margin:12px 0}
+.add{
+ width:100%;padding:10px;border:1px solid #0c831f;color:#0c831f;
+ background:white;border-radius:8px;font-weight:bold
+}
+.add:hover{background:#0c831f;color:white}
+.product-control{
+ display:flex;align-items:center;justify-content:center;gap:10px;
+ min-height:38px
+}
+.qty-btn{
+ min-width:38px;height:36px;border:0;border-radius:7px;
+ background:#0c831f;color:white;font-size:22px;font-weight:bold
+}
+.product-count{font-weight:bold;min-width:20px;text-align:center}
+.cart-box,.admin-box{
+ display:none;position:fixed;inset:0;background:#0008;z-index:10
+}
+.cart-content,.admin-content{
+ background:white;width:min(500px,95%);height:100%;
+ margin-left:auto;padding:20px;overflow:auto
+}
+.cart-item{padding:12px 0;border-bottom:1px solid #ddd}
+.cart-item button{margin:5px;padding:6px 12px}
+.checkout input,.admin-content input,.admin-content select{
+ display:block;width:100%;padding:12px;margin:10px 0;
+ border:1px solid #ddd;border-radius:8px
+}
+.checkout button,.save-btn{
+ width:100%;background:#0c831f;color:white;border:0;
+ padding:14px;border-radius:9px;font-weight:bold
+}
+.close-btn{padding:9px 13px;border:0;border-radius:7px;background:#eee}
+.admin-content h2{margin-top:20px}
+.admin-product{
+ border:1px solid #ddd;border-radius:9px;padding:12px;margin:10px 0
+}
+.admin-product button{padding:8px 12px;margin:5px 5px 0 0;border:0;border-radius:6px}
+.edit-btn{background:#e8f6e6;color:#145b25}
+.delete-btn{background:#ffe5e5;color:#b00020}
+.logout-btn{background:#333;color:white;padding:9px;border:0;border-radius:7px}
+footer{margin-top:40px;background:#f2f7f1;padding:30px;text-align:center}
+@media(max-width:750px){
+ header{flex-wrap:wrap}
+ .logo{flex:1}
+ .search{order:3;max-width:none;flex-basis:100%}
+ .products{grid-template-columns:repeat(2,1fr)}
+ .categories{grid-template-columns:repeat(3,1fr)}
+ .banner h1{font-size:26px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">TULSI BUDGET VILLA</div>
+ <input class="search" id="search"
+ placeholder="सामान खोजें..." oninput="showProducts()">
+ <button class="cart" onclick="openCart()">
+ 🛒 Cart (<span id="count">0</span>)
+ </button>
+ <button class="admin-btn" onclick="openAdmin()">Admin</button>
+</header>
+
+<section class="banner">
+ <h1>जो चाहिए, घर मँगाइए!</h1>
+ <p>आपकी कॉलोनी की अपनी ऑनलाइन दुकान।</p>
+ <b>📍 2 KM तक डिलीवरी • Delivery Charges लागू</b>
+</section>
+
+<main class="container">
+<h2>Shop By Category</h2>
+<div class="categories">
+ <div class="category" onclick="filter('सभी')"><span>🛍️</span>सभी सामान</div>
+ <div class="category" onclick="filter('किराना')"><span>🌾</span>किराना</div>
+ <div class="category" onclick="filter('फल और सब्जियाँ')"><span>🥦</span>फल और सब्जियाँ</div>
+ <div class="category" onclick="filter('डेयरी')"><span>🥛</span>डेयरी</div>
+ <div class="category" onclick="filter('पर्सनल केयर')"><span>🧴</span>पर्सनल केयर</div>
+ <div class="category" onclick="filter('घर की जरूरतें')"><span>🧹</span>घर की जरूरतें</div>
+</div>
+
+<h2 id="heading">Popular Products</h2>
+<div class="products" id="products"></div>
+</main>
+
+<!-- CART -->
+<div class="cart-box" id="cartBox">
+ <div class="cart-content">
+  <button class="close-btn" onclick="closeCart()">✖ Close</button>
+  <h2>My Shopping Cart</h2>
+  <div id="cartItems"></div>
+  <h3 id="total"></h3>
+
+  <form class="checkout" onsubmit="order(event)">
+   <h3>Delivery Details</h3>
+   <input id="name" placeholder="आपका नाम" required>
+   <input id="phone" placeholder="मोबाइल नंबर"
+    type="tel" pattern="[0-9]{10}" maxlength="10" required>
+   <input id="address" placeholder="पूरा पता" required>
+   <button type="submit">Place Order</button>
+  </form>
+ </div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div class="admin-box" id="loginBox">
+ <div class="admin-content">
+  <button class="close-btn" onclick="closeAdmin()">✖ Close</button>
+  <h2>Admin Login</h2>
+  <p>TULSI BUDGET VILLA</p>
+  <input id="adminPassword" type="password" placeholder="Admin Password">
+  <button class="save-btn" onclick="loginAdmin()">Login</button>
+  <p id="loginMessage" style="color:red"></p>
+ </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="admin-box" id="panelBox">
+ <div class="admin-content">
+  <button class="close-btn" onclick="closeAdmin()">✖ Close</button>
+  <button class="logout-btn" onclick="logoutAdmin()">Logout</button>
+
+  <h2>Admin Panel</h2>
+  <p>यहाँ से अपने सामान को मैनेज करें।</p>
+
+  <h3 id="formHeading">नया सामान जोड़ें</h3>
+
+  <form id="productForm" onsubmit="saveProduct(event)">
+   <input id="pName" placeholder="सामान का नाम" required>
+   <input id="pQty" placeholder="मात्रा जैसे 1 KG" required>
+   <input id="pPrice" type="number" min="0" step="0.01"
+    placeholder="कीमत ₹" required>
+
+   <select id="pCategory" required>
+    <option value="">कैटेगरी चुनें</option>
+    <option>किराना</option>
+    <option>फल और सब्जियाँ</option>
+    <option>डेयरी</option>
+    <option>पर्सनल केयर</option>
+    <option>घर की जरूरतें</option>
+   </select>
+
+   <input id="pImage" type="url" placeholder="Product Photo URL (https://...)" required>
+
+   <button class="save-btn" type="submit" id="saveButton">Add Product</button>
+   <button type="button" class="close-btn" onclick="resetProductForm()">Cancel Edit</button>
+  </form>
+
+  <hr>
+  <h3>आपके सभी सामान</h3>
+  <div id="adminProducts"></div>
+ </div>
+</div>
+
+<footer>
+ <h2 style="color:#0c831f">TULSI BUDGET VILLA</h2>
+ <p>Online Shopping & Home Delivery</p>
+ <p>Delivery Area: 2 KM</p>
+ <p>© 2026 TULSI BUDGET VILLA</p>
+</footer>
+
+<script>
+
+// शुरुआती प्रोडक्ट
+const defaultProducts = [
+{id:1,name:"Aashirvaad आटा",qty:"1 KG",price:55,cat:"किराना",img:"https://www.bbassets.com/media/uploads/p/l/30006887_9-aashirvaad-atta-whole-wheat.jpg"},
+{id:2,name:"चावल",qty:"1 KG",price:65,cat:"किराना",img:"https://www.bbassets.com/media/uploads/p/l/40075897_15-bb-royal-sona-masoori-rice-raw-rice-super-premium.jpg"},
+{id:3,name:"खाने का तेल",qty:"1 L",price:145,cat:"किराना",img:"https://www.bbassets.com/media/uploads/p/l/276757_12-dhara-refined-sunflower-oil.jpg"},
+{id:4,name:"चीनी",qty:"1 KG",price:48,cat:"किराना",img:"https://www.bbassets.com/media/uploads/p/l/30005417_10-bb-popular-sugar.jpg"},
+{id:5,name:"दाल",qty:"1 KG",price:125,cat:"किराना",img:"https://www.bbassets.com/media/uploads/p/l/30002287_12-tata-sampann-unpolished-moong-dal.jpg"},
+{id:6,name:"सेब",qty:"1 KG",price:140,cat:"फल और सब्जियाँ",img:"https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=500"},
+{id:7,name:"केला",qty:"1 दर्जन",price:60,cat:"फल और सब्जियाँ",img:"https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=500"},
+{id:8,name:"ताजी सब्जियाँ",qty:"1 KG",price:40,cat:"फल और सब्जियाँ",img:"https://images.unsplash.com/photo-1542838132-92c53300491e?w=500"},
+{id:9,name:"दूध",qty:"1 L",price:62,cat:"डेयरी",img:"https://images.unsplash.com/photo-1563636619-e9143da7973b?w=500"},
+{id:10,name:"ब्रेड",qty:"1 पैकेट",price:35,cat:"डेयरी",img:"https://images.unsplash.com/photo-1608198093002-ad4e005484df?w=500"},
+{id:11,name:"Medimix साबुन",qty:"1 पीस",price:35,cat:"पर्सनल केयर",img:"https://www.bbassets.com/media/uploads/p/l/40035453_4-medimix-bathing-soap-classic-ayurvedic-18-herbs.jpg"},
+{id:12,name:"Clinic Plus Shampoo",qty:"180 ML",price:65,cat:"पर्सनल केयर",img:"https://www.bbassets.com/media/uploads/p/l/40019013_14-clinic-plus-strong-long-health-shampoo.jpg"},
+{id:13,name:"Surf Excel Detergent",qty:"1 KG",price:110,cat:"घर की जरूरतें",img:"https://www.bbassets.com/media/uploads/p/l/215595_27-surf-excel-easy-wash-detergent-powder.jpg"},
+{id:14,name:"Vim Dishwash",qty:"1 पीस",price:30,cat:"घर की जरूरतें",img:"https://www.bbassets.com/media/uploads/p/l/306160_25-vim-dishwash-bar-lemon.jpg"},
+{id:15,name:"Tata Salt",qty:"1 KG",price:28,cat:"किराना",img:"https://www.bbassets.com/media/uploads/p/l/241600_11-tata-salt-iodized.jpg"},
+{id:16,name:"Colgate Toothpaste",qty:"1 पैक",price:55,cat:"पर्सनल केयर",img:"https://www.bbassets.com/media/uploads/p/l/40186855_19-colgate-strong-teeth-anticavity-toothpaste-with-amino-shakti-formula-provides-fresher-breath.jpg"}
+];
+
+let products;
+try {
+ const saved = localStorage.getItem("tbv_products");
+ products = saved ? JSON.parse(saved) : defaultProducts;
+ if (!Array.isArray(products)) products = defaultProducts;
+} catch {
+ products = defaultProducts;
+}
+
+let cart = {};
+let currentCategory = "सभी";
+let editingId = null;
+let adminLoggedIn = false;
+
+function saveProductsToStorage(){
+ localStorage.setItem("tbv_products",JSON.stringify(products));
+}
+
+function safeText(value){
+ return String(value).replace(/[&<>"']/g, c => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function safeImage(url){
+ try{
+  const u = new URL(url);
+  if(u.protocol==="https:" || u.protocol==="http:") return u.href;
+ }catch(e){}
+ return "";
+}
+
+function showProducts(){
+ const search=document.getElementById("search").value.toLowerCase();
+
+ const list=products.filter(p=>
+ (currentCategory==="सभी" || p.cat===currentCategory) &&
+ p.name.toLowerCase().includes(search)
+ );
+
+ document.getElementById("products").innerHTML =
+ list.map(p=>`
+ <div class="card">
+  <img src="${safeText(safeImage(p.img))}"
+   alt="${safeText(p.name)}" loading="lazy"
+   onerror="this.src='https://images.unsplash.com/photo-1542838132-92c53300491e?w=500'">
+  <h3>${safeText(p.name)}</h3>
+  <div class="qty">${safeText(p.qty)}</div>
+  <div class="price">₹${Number(p.price)}</div>
+  <div class="product-control">
+   ${cart[p.id] ? `
+    <button class="qty-btn" onclick="change(${Number(p.id)},-1)">−</button>
+    <span class="product-count">${cart[p.id]}</span>
+    <button class="qty-btn" onclick="change(${Number(p.id)},1)">+</button>
+   ` : `
+    <button class="add" onclick="add(${Number(p.id)})">ADD</button>
+   `}
+  </div>
+ </div>
+ `).join("");
+
+ if(list.length===0){
+  document.getElementById("products").innerHTML="कोई सामान नहीं मिला।";
+ }
+}
+
+function filter(cat){
+ currentCategory=cat;
+ document.getElementById("heading").innerText=cat;
+ showProducts();
+}
+
+function add(id){
+ cart[id]=(cart[id]||0)+1;
+ updateCart();
+}
+
+function updateCart(){
+ let count=Object.values(cart).reduce((a,b)=>a+b,0);
+ document.getElementById("count").innerText=count;
+
+ let html="";
+ let total=0;
+
+ products.forEach(p=>{
+  if(cart[p.id]){
+   let amount=Number(p.price)*cart[p.id];
+   total+=amount;
+   html+=`
+   <div class="cart-item">
+    <b>${safeText(p.name)}</b>
+    <p>₹${Number(p.price)} × ${cart[p.id]} = ₹${amount}</p>
+    <button onclick="change(${Number(p.id)},-1)">−</button>
+    ${cart[p.id]}
+    <button onclick="change(${Number(p.id)},1)">+</button>
+   </div>`;
+  }
+ });
+
+ document.getElementById("cartItems").innerHTML=html||"आपका कार्ट खाली है";
+ document.getElementById("total").innerText="सामान का कुल: ₹"+total+" + डिलीवरी शुल्क";
+
+ showProducts();
+}
+
+function change(id,n){
+ cart[id]=(cart[id]||0)+n;
+ if(cart[id]<=0)delete cart[id];
+ updateCart();
+}
+
+function openCart(){
+ document.getElementById("cartBox").style.display="block";
+ updateCart();
+}
+
+function closeCart(){
+ document.getElementById("cartBox").style.display="none";
+}
+
+// ===================================
+// NEW ORDER SYSTEM
+// ===================================
+
+function order(e){
+ e.preventDefault();
+
+ if(Object.keys(cart).length===0){
+  alert("पहले सामान कार्ट में जोड़ें");
+  return;
+ }
+
+ const customerName=document.getElementById("name").value.trim();
+ const customerPhone=document.getElementById("phone").value.trim();
+ const customerAddress=document.getElementById("address").value.trim();
+
+ let total=0;
+ let itemLines=[];
+
+ products.forEach(p=>{
+  const quantity=cart[p.id]||0;
+  if(quantity>0){
+   const amount=Number(p.price)*quantity;
+   total+=amount;
+   itemLines.push(
+    `${p.name} (${p.qty}) x ${quantity} = ₹${amount}`
+   );
+  }
+ });
+
+ // दुकान का WhatsApp/SMS नंबर
+ const adminNumber="917668844971";
+
+ const orderId="TBV-"+Date.now().toString().slice(-8);
+
+ function prepareOrder(locationText){
+
+  const message=
+`TULSI BUDGET VILLA - NEW ORDER
+
+Order ID: ${orderId}
+
+Customer Name: ${customerName}
+Customer Mobile: ${customerPhone}
+Address: ${customerAddress}
+
+ORDER ITEMS:
+${itemLines.join("\n")}
+
+Total: ₹${total}
+
+CUSTOMER GPS LOCATION:
+${locationText}
+
+Please confirm this order.`;
+
+  const encoded=encodeURIComponent(message);
+
+  const whatsappUrl=
+   `https://wa.me/${adminNumber}?text=${encoded}`;
+
+  const smsUrl=
+   `sms:+${adminNumber}?body=${encoded}`;
+
+  // WhatsApp message
+  const waWindow=window.open(whatsappUrl,"_blank");
+
+  // SMS message
+  const openSms=confirm(
+   "WhatsApp में ऑर्डर मैसेज खुल गया है। क्या SMS भी खोलना है?"
+  );
+
+  if(openSms){
+   window.location.href=smsUrl;
+  }
+
+  alert(
+   "ऑर्डर मैसेज तैयार है। WhatsApp और SMS में Send दबाना जरूरी है।"
+  );
+
+  cart={};
+  updateCart();
+  closeCart();
+  e.target.reset();
+ }
+
+ // Customer permission for GPS location
+ if(navigator.geolocation){
+
+  navigator.geolocation.getCurrentPosition(
+
+   position=>{
+
+    const latitude=position.coords.latitude;
+    const longitude=position.coords.longitude;
+
+    const mapLink=
+     `https://www.google.com/maps?q=${latitude},${longitude}`;
+
+    prepareOrder(mapLink);
+   },
+
+   error=>{
+    prepareOrder(
+     "ग्राहक ने लोकेशन की अनुमति नहीं दी। दिए गए पते का उपयोग करें।"
+    );
+   },
+
+   {
+    enableHighAccuracy:true,
+    timeout:10000,
+    maximumAge:60000
+   }
+  );
+
+ }else{
+  prepareOrder("इस ब्राउज़र में लोकेशन उपलब्ध नहीं है।");
+ }
+}
+
+// ===================================
+// ADMIN LOGIN
+// ===================================
+
+function openAdmin(){
+ document.getElementById("loginBox").style.display="block";
+ document.getElementById("adminPassword").value="";
+ document.getElementById("loginMessage").innerText="";
+}
+
+function closeAdmin(){
+ document.getElementById("loginBox").style.display="none";
+ document.getElementById("panelBox").style.display="none";
+}
+
+function loginAdmin(){
+ const password=document.getElementById("adminPassword").value;
+
+ if(password==="CHAHAR"){
+  adminLoggedIn=true;
+  document.getElementById("loginBox").style.display="none";
+  document.getElementById("panelBox").style.display="block";
+  renderAdminProducts();
+ }else{
+  document.getElementById("loginMessage").innerText="गलत पासवर्ड!";
+ }
+}
+
+function logoutAdmin(){
+ adminLoggedIn=false;
+ resetProductForm();
+ closeAdmin();
+}
+
+// ADD / EDIT PRODUCT
+
+function saveProduct(e){
+ e.preventDefault();
+ if(!adminLoggedIn)return;
+
+ const name=document.getElementById("pName").value.trim();
+ const qty=document.getElementById("pQty").value.trim();
+ const price=Number(document.getElementById("pPrice").value);
+ const cat=document.getElementById("pCategory").value;
+ const img=safeImage(document.getElementById("pImage").value.trim());
+
+ if(!name || !qty || !cat || !img || !Number.isFinite(price) || price<0){
+  alert("कृपया सही जानकारी और फोटो URL भरें।");
+  return;
+ }
+
+ if(editingId!==null){
+  const p=products.find(x=>x.id===editingId);
+  if(p){
+   p.name=name;
+   p.qty=qty;
+   p.price=price;
+   p.cat=cat;
+   p.img=img;
+  }
+  alert("सामान अपडेट हो गया!");
+ }else{
+  const newId=products.length
+   ? Math.max(...products.map(p=>Number(p.id)||0))+1
+   : 1;
+
+  products.push({id:newId,name,qty,price,cat,img});
+  alert("नया सामान जोड़ दिया गया!");
+ }
+
+ saveProductsToStorage();
+ resetProductForm();
+ showProducts();
+ renderAdminProducts();
+}
+
+function editProduct(id){
+ if(!adminLoggedIn)return;
+ const p=products.find(x=>x.id===id);
+ if(!p)return;
+
+ editingId=id;
+ document.getElementById("pName").value=p.name;
+ document.getElementById("pQty").value=p.qty;
+ document.getElementById("pPrice").value=p.price;
+ document.getElementById("pCategory").value=p.cat;
+ document.getElementById("pImage").value=p.img;
+
+ document.getElementById("formHeading").innerText="सामान बदलें";
+ document.getElementById("saveButton").innerText="Update Product";
+
+ document.getElementById("panelBox")
+ .querySelector(".admin-content").scrollTo(0,0);
+}
+
+function deleteProduct(id){
+ if(!adminLoggedIn)return;
+ const p=products.find(x=>x.id===id);
+ if(!p)return;
+
+ if(confirm(p.name+" को हटाना चाहते हैं?")){
+  products=products.filter(x=>x.id!==id);
+  delete cart[id];
+  saveProductsToStorage();
+  showProducts();
+  updateCart();
+  renderAdminProducts();
+ }
+}
+
+function resetProductForm(){
+ editingId=null;
+ document.getElementById("productForm").reset();
+ document.getElementById("formHeading").innerText="नया सामान जोड़ें";
+ document.getElementById("saveButton").innerText="Add Product";
+}
+
+function renderAdminProducts(){
+ if(!adminLoggedIn)return;
+
+ document.getElementById("adminProducts").innerHTML=products.map(p=>`
+  <div class="admin-product">
+   <b>${safeText(p.name)}</b>
+   <p>₹${Number(p.price)} | ${safeText(p.qty)}</p>
+   <small>${safeText(p.cat)}</small><br>
+   <button class="edit-btn" onclick="editProduct(${Number(p.id)})">Edit</button>
+   <button class="delete-btn" onclick="deleteProduct(${Number(p.id)})">Delete</button>
+  </div>
+ `).join("") || "अभी कोई सामान नहीं है।";
+}
+
+showProducts();
+updateCart();
+
+</script>
+</body>
+</html>
